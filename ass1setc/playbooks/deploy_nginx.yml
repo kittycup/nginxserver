@@ -1,0 +1,35 @@
+---
+- name: Deploy sample website on AWS VM
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Install unzip
+      ansible.builtin.apt:
+        name: unzip
+        state: present
+        update_cache: yes
+
+    - name: Download sample project
+      ansible.builtin.get_url:
+        url: "https://www.tooplate.com/zip-templates/2137_barista_cafe.zip"
+        dest: "/tmp/sample_project.zip"
+
+    - name: Extract project files
+      ansible.builtin.unarchive:
+        src: "/tmp/sample_project.zip"
+        dest: "/var/www/html/"
+        remote_src: yes
+
